@@ -1068,6 +1068,39 @@ func TestDownload(t *testing.T) {
 
 func freeHostPorts(bedPorts) error { return nil }
 
+// Compose 2.20, the minimum doctor accepts, rejects Go templates in
+// `ps --format`; only table and json exist there.
+func TestServicesStatusUsesDefaultPsFormat(t *testing.T) {
+	network := slotNetwork(0)
+	e := &env{instance: "bedtest", home: t.TempDir(), bed: "/bed", network: &network}
+	oldCmd := cmd
+	t.Cleanup(func() { cmd = oldCmd })
+	var got []string
+	cmd = func(_ string, _ []string, bin string, args ...string) error {
+		got = append([]string{bin}, args...)
+		return nil
+	}
+	stdout := os.Stdout
+	devNull, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = devNull
+	t.Cleanup(func() {
+		os.Stdout = stdout
+		if err := devNull.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	if err := e.services("status"); err != nil {
+		t.Fatal(err)
+	}
+	want := append([]string{"docker"}, e.composeArgs([]string{"ps"})...)
+	if !slices.Equal(got, want) {
+		t.Fatalf("command = %q, want %q", got, want)
+	}
+}
+
 func TestServicesStatusJSON(t *testing.T) {
 	network := slotNetwork(3)
 	for _, tc := range []struct {

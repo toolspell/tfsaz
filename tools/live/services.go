@@ -144,7 +144,7 @@ func (e *env) services(action string) error {
 		}
 		fmt.Printf("  subnet %s, host ports HTTP %d, HTTPS %d, SSH %d, journal %d, WireGuard UDP %d\n",
 			e.network.subnet, e.network.ports.HTTP, e.network.ports.HTTPS, e.network.ports.SSH, e.network.ports.Journal, e.network.ports.WireGuard)
-		return e.compose("ps", "--format", "  {{.Service}}\t{{.State}}")
+		return e.compose("ps")
 	}
 	return fmt.Errorf("unknown services action %q", action)
 }
