@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestLiveNetworks(t *testing.T) {
@@ -266,5 +267,28 @@ func checkRouteOverlap(t *testing.T, routes []existingNetwork) {
 	}
 	if got := overlappingNetwork(slotNetwork(1).subnet, "", routes); got != "host route (172.30.54.0/24)" {
 		t.Errorf("slot 1 overlap = %q", got)
+	}
+}
+
+func TestWaitUntilRouteGone(t *testing.T) {
+	subnet := netip.MustParsePrefix("172.30.53.0/24")
+	route := []existingNetwork{{prefix: subnet, source: "host route"}}
+	calls := 0
+	waitUntilRouteGone(subnet, func() ([]existingNetwork, error) {
+		calls++
+		if calls < 3 {
+			return route, nil
+		}
+		return nil, nil
+	}, time.Second, time.Millisecond)
+	if calls != 3 {
+		t.Errorf("checked routes %d times, want 3 (until the route is gone)", calls)
+	}
+
+	calls = 0
+	start := time.Now()
+	waitUntilRouteGone(subnet, func() ([]existingNetwork, error) { calls++; return route, nil }, 20*time.Millisecond, time.Millisecond)
+	if elapsed := time.Since(start); elapsed < 20*time.Millisecond || elapsed > time.Second || calls < 2 {
+		t.Errorf("a route that stays: returned after %v and %d checks, want the 20ms timeout", elapsed, calls)
 	}
 }
