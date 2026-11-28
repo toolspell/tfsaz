@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
@@ -132,6 +134,7 @@ func (e *env) services(action string) error {
 		if networks != "" {
 			return fmt.Errorf("%s still has a Docker network; detach any additional containers from it and retry down", e.project())
 		}
+		waitRouteGone(e.network.subnet)
 		return nil
 	case "status":
 		fmt.Printf("instance %s\n", e.instance)
@@ -170,4 +173,26 @@ func (e *env) requireRouter() error {
 	}
 	_, err = e.routerKey()
 	return err
+}
+
+// waitRouteGone gives the host up to 5 seconds to drop the route of a removed
+// bed network. OrbStack removes it a moment after Compose returns, and an up
+// right after down would see the leftover route as a conflict.
+var waitRouteGone = func(subnet netip.Prefix) {
+	waitUntilRouteGone(subnet, func() ([]existingNetwork, error) {
+		interfaces, err := net.Interfaces()
+		if err != nil {
+			return nil, err
+		}
+		return hostRoutes(interfaces)
+	}, 5*time.Second, 100*time.Millisecond)
+}
+
+func waitUntilRouteGone(subnet netip.Prefix, routes func() ([]existingNetwork, error), timeout, interval time.Duration) {
+	for deadline := time.Now().Add(timeout); ; time.Sleep(interval) {
+		current, err := routes()
+		if err != nil || overlappingNetwork(subnet, "", current) == "" || time.Now().After(deadline) {
+			return
+		}
+	}
 }
