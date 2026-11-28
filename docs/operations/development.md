@@ -173,9 +173,9 @@ Checks always runs, so a docs-only change still gets the doc link, em dash and p
 
 The filter is a job, not `paths-ignore` on the trigger: a workflow that does not start reports no status, and a required check would wait forever. With the job, every run reports `Check`.
 
-### Required check
+### Required checks
 
-`Check` is the one CI status the ruleset on `main` requires, next to `PR title` and `Agent context budget` from [GitHub automation](#github-automation). It stays stable when jobs are renamed, added or skipped; requiring the individual matrix jobs would not.
+The ruleset on `main` requires four statuses: `Check` from CI, and `PR title`, `Agent context budget` and `Test bed images` from [GitHub automation](#github-automation). `Check` stays stable when jobs are renamed, added or skipped; requiring the individual matrix jobs would not. `Test bed images` reports success when it skips both images, so it can be required on every PR.
 
 ### Caching
 
@@ -255,7 +255,7 @@ CodeRabbit and Codex review PRs. CodeRabbit reads [`.coderabbit.config.ts`](../.
 
 ## GitHub workflows
 
-These are the rules for `main`, enforced by a ruleset. `main` takes only squash-merged PRs that pass `Check`, `PR title` and `Agent context budget`, on the PR and again in the [merge queue](#merge-queue). Resolve a Dependabot PR's conflicts with a `@dependabot rebase` comment, not by pushing to it: Dependabot stops rebasing a PR once someone else pushed to it.
+These are the rules for `main`, enforced by a ruleset. `main` takes only squash-merged PRs that pass `Check`, `PR title`, `Agent context budget` and `Test bed images`, on the PR and again in the [merge queue](#merge-queue). Resolve a Dependabot PR's conflicts with a `@dependabot rebase` comment, not by pushing to it: Dependabot stops rebasing a PR once someone else pushed to it.
 
 ### Co-author attribution
 
@@ -368,4 +368,4 @@ Tests that need a whole disposable machine run in the live-test VMs against the 
 ## Test data and records
 
 - Rules for fixtures, live gates and test PATs: [Testing](../internals/testing.md#fixtures-and-live-tests).
-- Record dated live results in [`docs/verification/`](../verification/), not in user guides. Current records: [offline fixtures and native suites](../verification/offline-fixtures.md), [live T3 results](../verification/live-t3-2026-11.md), [browser routing](../verification/browser-routing.md), [live VM browsers](../verification/live-vm-browsers-2026-11.md) and [live VM smoke](../verification/live-vm-smoke-2026-11.md).
+- Record dated live results in [`docs/verification/`](../verification/), not in user guides. Current records: [offline fixtures and native suites](../verification/offline-fixtures.md), [live T3 results](../verification/live-t3-2026-11.md), [browser routing](../verification/browser-routing.md), [live VM browsers](../verification/live-vm-browsers-2026-11.md), [live VM smoke](../verification/live-vm-smoke-2026-11.md) and [prebuilt test bed images](../verification/live-testbed-images-2026-11.md).
