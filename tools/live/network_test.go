@@ -288,7 +288,7 @@ func TestWaitUntilRouteGone(t *testing.T) {
 	calls = 0
 	start := time.Now()
 	waitUntilRouteGone(subnet, func() ([]existingNetwork, error) { calls++; return route, nil }, 20*time.Millisecond, time.Millisecond)
-	if elapsed := time.Since(start); elapsed > time.Second || calls < 2 {
-		t.Errorf("a route that stays: returned after %v and %d checks, want the timeout", elapsed, calls)
+	if elapsed := time.Since(start); elapsed < 20*time.Millisecond || elapsed > time.Second || calls < 2 {
+		t.Errorf("a route that stays: returned after %v and %d checks, want the 20ms timeout", elapsed, calls)
 	}
 }

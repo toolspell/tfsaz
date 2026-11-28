@@ -175,8 +175,8 @@ func (e *env) requireRouter() error {
 	return err
 }
 
-// waitRouteGone gives the host up to 5 seconds to drop the route of a removed
-// bed network. OrbStack removes it a moment after Compose returns, and an up
+// waitRouteGone polls for up to 5 seconds (plus the last route query) for the
+// host to drop the route of a removed bed network. OrbStack removes it a moment after Compose returns, and an up
 // right after down would see the leftover route as a conflict.
 var waitRouteGone = func(subnet netip.Prefix) {
 	waitUntilRouteGone(subnet, func() ([]existingNetwork, error) {
