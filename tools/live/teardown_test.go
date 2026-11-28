@@ -256,7 +256,7 @@ func checkOrphanedInstances(t *testing.T) {
 				if len(args) < 5 {
 					t.Fatalf("unexpected command: %s %q", bin, args)
 				}
-				if slices.Equal(args[5:], []string{"ps", "--format", "  {{.Service}}\t{{.State}}"}) {
+				if slices.Equal(args[5:], []string{"ps"}) {
 					return nil
 				}
 				if bin != "docker" || !slices.Equal(args[5:], []string{"down", "--remove-orphans"}) {
